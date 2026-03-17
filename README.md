@@ -1,8 +1,16 @@
-# Welcome to your Expo app 👋
+# Todo — Expo + Firebase + LLM assistant
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+This repository contains a small Expo (React Native) todo app with Firebase Auth/Firestore and a built-in chat assistant powered by an LLM (Groq / Llama).
 
-## Get started
+Features
+
+- Email/password sign up and signin (stores user profile in Firestore)
+- Per-user tasks stored in Firestore; tasks can contain nested subtasks (no separate subtask documents)
+- Natural-language task creation (send a sentence to the AI to extract title/date/time/priority)
+- AI "Breakdown": expand a main task into subtasks stored inside the parent task document
+- Assistant tab: ask questions about your current tasks/subtasks (only titles are sent to the model)
+
+Quick setup
 
 1. Install dependencies
 
@@ -10,41 +18,39 @@ This is an [Expo](https://expo.dev) project created with [`create-expo-app`](htt
    npm install
    ```
 
-2. Start the app
+2. Add environment variables (used at runtime by Expo)
+
+   - Create a `.env` file at the project root and set:
+
+     ```
+     GROQ_API_KEY=your_groq_api_key_here
+     GROQ_API_URL=https://api.groq.com
+     ```
+
+3. Start the dev server
 
    ```bash
    npx expo start
    ```
 
-In the output, you'll find options to open the app in a
+Notes for developers
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+- Code lives in the `app/` directory (expo-router file-based routes).
+- Firebase is initialized in `firebaseConfig.ts` — update it with your Firebase project config if needed.
+- Tasks service: `services/tasks.ts` provides `createTask`, `addSubtasks`, `toggleSubtask`, `subscribeToTasks`, and more. Subtasks are stored in the `subtasks` array inside each task document.
+- AI helpers: `services/ai.ts` provides `parseTaskSentence`, `breakdownTask`, and `askAI`.
+- Assistant UI: `app/(app)/assistant.tsx` sends a compact context (task titles + subtask titles) and the user's question to `askAI` and displays the reply.
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+Security and notes
 
-## Get a fresh project
+- Do not commit secrets. Keep `.env` out of version control.
+- For testing without a real API key, `services/ai.ts` functions include local fallbacks for parsing and will warn if the key is missing.
 
-When you're ready, run:
+Suggested next steps
 
-```bash
-npm run reset-project
-```
+- Add integration tests around the tasks service and the assistant prompt format.
+- Improve assistant prompt engineering to format answers (bullets, JSON, or suggested next actions).
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+---
 
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Small, focused README to get contributors started. See `app/` and `services/` for the implementation.
